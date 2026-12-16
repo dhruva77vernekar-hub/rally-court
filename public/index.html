@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rally Court — 2-Player Table Duel</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="emerald">
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span>
+        </div>
+        <div>
+          <h1>RALLY COURT</h1>
+          <p class="brand-sub">Two-Player Championship Duel · First to 7</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="theme-switcher" role="group" aria-label="Court theme">
+          <button class="theme-chip active" data-set-theme="emerald" type="button">Emerald</button>
+          <button class="theme-chip" data-set-theme="clay" type="button">Clay</button>
+          <button class="theme-chip" data-set-theme="paper" type="button">Ivory</button>
+        </div>
+
+        <span id="roomPill" class="pill hidden">
+          ROOM <strong id="roomCodeLabel">----</strong>
+          <button id="copyLinkBtn" class="btn-inline" type="button" title="Copy invite link">Copy</button>
+        </span>
+        <span id="pingPill" class="pill hidden"><strong id="pingLabel">--</strong> ms</span>
+        <button id="soundBtn" class="btn-ghost" type="button">Sound: On</button>
+        <button id="leaveBtn" class="btn-ghost hidden" type="button">Lobby</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <section class="scoreboard">
+        <div class="score-side left">
+          <div class="player-meta">
+            <span class="swatch p1"></span>
+            <span id="p1Tag" class="player-label">Player 1</span>
+          </div>
+          <div class="pips" id="pipsLeft" aria-hidden="true"></div>
+          <span id="scoreLeft" class="score-num">0</span>
+        </div>
+
+        <div class="match-center">
+          <div class="metric">
+            <span>LEVEL</span>
+            <strong id="levelLabel">1</strong>
+          </div>
+          <div class="divider-v"></div>
+          <div class="metric">
+            <span>RALLY</span>
+            <strong id="rallyLabel">0</strong>
+          </div>
+          <div class="divider-v"></div>
+          <div class="metric">
+            <span>PACE</span>
+            <strong id="speedLabel">1.0×</strong>
+          </div>
+        </div>
+
+        <div class="score-side right">
+          <span id="scoreRight" class="score-num">0</span>
+          <div class="pips" id="pipsRight" aria-hidden="true"></div>
+          <div class="player-meta">
+            <span id="p2Tag" class="player-label">Player 2</span>
+            <span class="swatch p2"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="canvas-frame">
+        <canvas id="arena" width="960" height="540"></canvas>
+
+        <div id="overlay" class="overlay">
+          <div id="lobbyView" class="panel">
+            <div class="panel-head">
+              <span class="eyebrow">CHOOSE MATCH TYPE</span>
+              <h2>Step Onto the Court</h2>
+              <p class="subtitle">Play live over WebSockets on <code>localhost</code>, share a room over Wi-Fi, or duel on one keyboard.</p>
+            </div>
+
+            <div class="mode-grid">
+              <div class="card featured">
+                <div class="card-head">
+                  <span class="badge">LIVE MULTIPLAYER</span>
+                  <h3>Online &amp; LAN Rooms</h3>
+                  <p>Host a private 4-letter table or jump straight into Quick Match.</p>
+                </div>
+                <div class="btn-row">
+                  <button id="createRoomBtn" class="btn-primary" type="button">Create Room</button>
+                  <button id="quickMatchBtn" class="btn-accent" type="button">Quick Match</button>
+                </div>
+                <form id="joinForm" class="join-row">
+                  <input id="joinInput" type="text" maxlength="4" placeholder="CODE" autocomplete="off" />
+                  <button class="btn-secondary" type="submit">Join Room</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="badge muted">OFFLINE &amp; WARMUP</span>
+                  <h3>Same-Device Play</h3>
+                  <p>Challenge a friend on the same screen or sharpen your timing vs CPU.</p>
+                </div>
+                <div class="btn-col">
+                  <button id="localBtn" class="btn-secondary" type="button">Local 2-Player (W/S vs ↑/↓)</button>
+                  <button id="aiBtn" class="btn-secondary" type="button">Solo Practice vs CPU</button>
+                </div>
+              </div>
+            </div>
+
+            <p id="lobbyStatus" class="status-line"></p>
+          </div>
+
+          <div id="waitingView" class="panel compact hidden">
+            <span class="eyebrow">ROOM OPEN</span>
+            <h2>Waiting for Challenger</h2>
+            <p class="subtitle">Share this code or open a second tab at the same address to start:</p>
+            <div class="code-display" id="waitingCode">----</div>
+            <div class="btn-row center">
+              <button id="copyWaitingBtn" class="btn-primary" type="button">Copy Invite Link</button>
+              <button id="cancelWaitBtn" class="btn-ghost" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <div id="endView" class="panel compact hidden">
+            <span class="eyebrow">MATCH COMPLETE</span>
+            <h2 id="winnerTitle">Player 1 Wins!</h2>
+            <p id="finalScoreText" class="subtitle">Final Score: 7 - 4</p>
+            <p id="rematchStatus" class="status-line"></p>
+            <div class="btn-row center">
+              <button id="rematchBtn" class="btn-primary" type="button">Play Rematch</button>
+              <button id="backLobbyBtn" class="btn-ghost" type="button">Back to Lobby</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="controls-hint">
+        <span id="controlsText">Controls: <strong>W / S</strong> or <strong>↑ / ↓</strong> or drag anywhere inside the court</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
