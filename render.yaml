@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: rally-court
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /health
